@@ -1,0 +1,33 @@
+services:
+
+  # ── Nginx (Static Coming Soon Page) ─────────────────────────────────────────
+  web:
+    image: ghcr.io/vimleshkpandey/trackmygeld:latest
+    container_name: trackmygeld-web
+    ports:
+      - "${HTTP_PORT:-4530}:80"
+    environment:
+      - NGINX_WORKER_PROCESSES=auto
+      - NGINX_WORKER_CONNECTIONS=1024
+    # volumes:
+    #   # Mount SSL certificates (optional, when ready)
+    #   # - ./certs:/etc/nginx/certs:ro
+    #   # - ./html:/usr/share/nginx/html:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - trackmygeld-network
+
+networks:
+  trackmygeld-network:
+    driver: bridge
+
+# Named volumes (optional)
+# volumes:
+#   data:
+#     driver: local

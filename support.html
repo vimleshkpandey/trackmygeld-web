@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support — TrackMyGeld</title>
+  <style>
+    :root { color-scheme: light dark; --ink: #0E1726; --muted: #667085; --bg: #F4F6FA; --card: #fff; --accent: #1466E0; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #F5F7FA; --muted: #9AA4B2; --bg: #11151C; --card: #1A1F28; --accent: #4C9AF5; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 2rem 1.25rem 4rem;
+      font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink); background: var(--bg);
+    }
+    main { max-width: 44rem; margin: 0 auto; }
+    h1 { font-size: 2rem; margin: 0 0 .25rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; letter-spacing: -0.01em; }
+    p { margin: 0 0 1rem; color: var(--muted); }
+    .lede { background: var(--card); border-radius: 16px; padding: 1.25rem 1.5rem; margin: 1.5rem 0 2rem; }
+    .lede p { color: var(--ink); margin-bottom: .5rem; }
+    .date { font-size: .875rem; color: var(--muted); margin: 0; }
+    a { color: var(--accent); }
+    ul { margin: 0 0 1rem; padding-left: 1.25rem; color: var(--muted); }
+    li { margin-bottom: .35rem; }
+    footer { margin-top: 3rem; font-size: .875rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Support</h1>
+    <p class="date">TrackMyGeld for iPhone</p>
+
+    <div class="lede">
+      <p>Questions, bug reports, or feedback: <a href="mailto:trackmygeld@vimleshpandey.com">trackmygeld@vimleshpandey.com</a></p>
+      <p class="date">Please include your app version — you'll find it under Account → About → Version.</p>
+    </div>
+
+    <section>
+      <h2>Common questions</h2>
+    </section>
+
+    <section>
+      <h2>Does TrackMyGeld connect to my bank?</h2>
+      <p>No. You enter values by hand. There are no bank logins, and the app has no access to your accounts.</p>
+    </section>
+
+    <section>
+      <h2>Where is my data stored?</h2>
+      <p>On your device. If you turn on iCloud Backup in Settings, your items also sync to your own private iCloud database, which only you can read. Nothing is stored on a server we run — we don't run one.</p>
+    </section>
+
+    <section>
+      <h2>I signed out and my net worth disappeared.</h2>
+      <p>That's intended. Records belong to the account that created them, so signing out hides them from whoever is holding the phone. Sign back in with the same account and everything returns exactly as it was. Nothing is deleted by signing out.</p>
+    </section>
+
+    <section>
+      <h2>How do I get my data out?</h2>
+      <p>Reports → Export CSV or PDF, or Account → General → Export Backup (JSON) for a complete copy. Export is a Pro feature; importing a backup is always free, so you can restore your own data whether or not you subscribe.</p>
+    </section>
+
+    <section>
+      <h2>How do I cancel my subscription?</h2>
+      <p>Subscriptions are managed by Apple, not by us. Open the Settings app on your iPhone, tap your name, then Subscriptions, and choose TrackMyGeld. Cancelling there stops future renewals; you keep Pro until the current period ends.</p>
+    </section>
+
+    <section>
+      <h2>I lost my data.</h2>
+      <p>Because your figures never leave your device, we have no copy and cannot recover them for you. If you exported a JSON backup, restore it from Account → General → Import Backup. This is why the app encourages regular exports.</p>
+    </section>
+
+    <footer>
+      <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></p>
+    </footer>
+  </main>
+</body>
+</html>
