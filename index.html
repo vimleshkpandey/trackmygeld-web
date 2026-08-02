@@ -284,18 +284,96 @@
             position: relative;
         }
 
+        /* Glass only reads as glass if there is something behind it to refract.
+           This soft brand-coloured bloom sits under the frame and gives the rim
+           and its blur something to pick up, instead of white-on-near-white. */
+        .phone-mockup::before {
+            content: '';
+            position: absolute;
+            top: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 118%;
+            height: 84%;
+            background:
+                radial-gradient(closest-side, rgba(20, 102, 224, 0.30), transparent 72%),
+                radial-gradient(closest-side at 78% 82%, rgba(15, 181, 166, 0.26), transparent 70%);
+            filter: blur(46px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .phone-mockup .phone-frame {
+            z-index: 1;
+        }
+
         .phone-frame {
-            width: 300px;
-            height: 630px;
-            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
-            border-radius: 44px;
-            padding: 12px;
-            box-shadow: 
-                0 30px 60px rgba(0, 0, 0, 0.4),
-                0 0 0 1px rgba(255, 255, 255, 0.05),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            /* Enlarged from 300x630. The hero holds a real screenshot of a
+               dense financial screen; at the old size the app's ~12pt text
+               downscaled to roughly 3px and turned to mush. */
+            width: 340px;
+            height: 714px;
+            /* Liquid glass rather than the old opaque black slab: a thin
+               translucent rim that picks up the page behind it, with a bright
+               top edge and a cool shadow instead of a heavy dark one. */
+            background:
+                linear-gradient(150deg,
+                    rgba(255, 255, 255, 0.65) 0%,
+                    rgba(255, 255, 255, 0.18) 38%,
+                    rgba(255, 255, 255, 0.10) 62%,
+                    rgba(255, 255, 255, 0.45) 100%);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 46px;
+            padding: 7px;
+            box-shadow:
+                0 0 0 1px rgba(20, 102, 224, 0.10),
+                0 32px 70px rgba(15, 79, 184, 0.22),
+                0 6px 18px rgba(14, 23, 38, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.45);
             position: relative;
             margin: 0 auto;
+        }
+
+        /* Specular sheen sweeping across the glass. */
+        .phone-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(115deg,
+                rgba(255, 255, 255, 0.55) 0%,
+                rgba(255, 255, 255, 0) 32%,
+                rgba(255, 255, 255, 0) 68%,
+                rgba(255, 255, 255, 0.28) 100%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .phone-frame {
+                background:
+                    linear-gradient(150deg,
+                        rgba(255, 255, 255, 0.22) 0%,
+                        rgba(255, 255, 255, 0.06) 38%,
+                        rgba(255, 255, 255, 0.03) 62%,
+                        rgba(255, 255, 255, 0.14) 100%);
+                border-color: rgba(255, 255, 255, 0.22);
+                box-shadow:
+                    0 32px 70px rgba(0, 0, 0, 0.55),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+                    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+            }
+
+            .phone-frame::after {
+                background: linear-gradient(115deg,
+                    rgba(255, 255, 255, 0.20) 0%,
+                    rgba(255, 255, 255, 0) 32%,
+                    rgba(255, 255, 255, 0) 68%,
+                    rgba(255, 255, 255, 0.10) 100%);
+            }
         }
 
         .phone-frame::before {
@@ -311,11 +389,28 @@
             z-index: 10;
         }
 
+        /* The hero now holds a real device screenshot, which brings its own
+           status bar and Dynamic Island — so the drawn speaker slit above
+           would sit on top of them. Hide it when a screenshot is present. */
+        .phone-frame:has(.phone-shot)::before {
+            display: none;
+        }
+
+        .phone-shot {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 40px;
+        }
+
         .phone-screen {
             width: 100%;
             height: 100%;
             background: var(--background);
-            border-radius: 32px;
+            /* Follows the thinner glass rim (46px frame − 7px padding). */
+            border-radius: 40px;
             overflow: hidden;
             position: relative;
         }
@@ -1015,108 +1110,12 @@
                 <div class="phone-mockup" aria-hidden="true">
                     <div class="phone-frame">
                         <div class="phone-screen">
-                            <div class="phone-content">
-                                <div class="app-header">
-                                    <div>
-                                        <div class="app-greeting">Good morning,</div>
-                                        <div class="app-name">TrackMyGeld</div>
-                                    </div>
-                                    <div class="app-avatar">VP</div>
-                                </div>
-                                <div class="app-graph-card">
-                                    <div class="graph-tabs">
-                                        <button class="graph-tab active">Allocation</button>
-                                        <button class="graph-tab">Assets / Liabilities</button>
-                                        <button class="graph-tab">Trend</button>
-                                    </div>
-                                    <div class="donut-chart">
-                                        <svg class="donut-svg" viewBox="0 0 110 110">
-                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#EAEFF6" stroke-width="28"/>
-                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#1466E0" stroke-width="28" stroke-dasharray="263.89" stroke-dashoffset="105" stroke-linecap="round" transform="rotate(-90 55 55)"/>
-                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#12B76A" stroke-width="28" stroke-dasharray="263.89" stroke-dashoffset="192" stroke-linecap="round" transform="rotate(-90 55 55)"/>
-                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#0FB5A6" stroke-width="28" stroke-dasharray="263.89" stroke-dashoffset="218" stroke-linecap="round" transform="rotate(-90 55 55)"/>
-                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#4CA9F5" stroke-width="28" stroke-dasharray="263.89" stroke-dashoffset="235" stroke-linecap="round" transform="rotate(-90 55 55)"/>
-                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#E08E45" stroke-width="28" stroke-dasharray="263.89" stroke-dashoffset="250" stroke-linecap="round" transform="rotate(-90 55 55)"/>
-                                        </svg>
-                                        <div class="donut-legend">
-                                            <div class="legend-item">
-                                                <div class="legend-color" style="background: #1466E0;"></div>
-                                                <span class="legend-label">Real Estate</span>
-                                                <span class="legend-value">€245.0k</span>
-                                            </div>
-                                            <div class="legend-item">
-                                                <div class="legend-color" style="background: #12B76A;"></div>
-                                                <span class="legend-label">Stocks Portfolio</span>
-                                                <span class="legend-value">€180.5k</span>
-                                            </div>
-                                            <div class="legend-item">
-                                                <div class="legend-color" style="background: #0FB5A6;"></div>
-                                                <span class="legend-label">Cash</span>
-                                                <span class="legend-value">€45.2k</span>
-                                            </div>
-                                            <div class="legend-item">
-                                                <div class="legend-color" style="background: #4CA9F5;"></div>
-                                                <span class="legend-label">Vehicle</span>
-                                                <span class="legend-value">€28.0k</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="net-worth-total">
-                                        <div class="net-worth-label">Total net worth</div>
-                                        <div class="net-worth-value positive">€498,700</div>
-                                        <div class="net-worth-change positive">+12.4% this month</div>
-                                    </div>
-                                </div>
-                                <div class="section-header">
-                                    <span class="section-title">Assets & Liabilities</span>
-                                </div>
-                                <div class="items-list">
-                                    <div class="item-row">
-                                        <svg class="item-sparkline" viewBox="0 0 50 24"><polyline fill="none" stroke="#12B76A" stroke-width="1.5" points="0,18 10,14 20,16 30,10 40,8 50,5"/></svg>
-                                        <div class="item-info">
-                                            <div class="item-name">Family Home</div>
-                                            <div class="item-updated">Updated 2 days ago</div>
-                                        </div>
-                                        <div class="item-value">
-                                            <div class="item-amount">€420.0k</div>
-                                            <div class="item-delta positive">+3.2% €13.0k</div>
-                                        </div>
-                                    </div>
-                                    <div class="item-row">
-                                        <svg class="item-sparkline" viewBox="0 0 50 24"><polyline fill="none" stroke="#12B76A" stroke-width="1.5" points="0,12 10,10 20,11 30,8 40,6 50,4"/></svg>
-                                        <div class="item-info">
-                                            <div class="item-name">Investment Portfolio</div>
-                                            <div class="item-updated">Updated today</div>
-                                        </div>
-                                        <div class="item-value">
-                                            <div class="item-amount">€180.5k</div>
-                                            <div class="item-delta positive">+5.8% €9.9k</div>
-                                        </div>
-                                    </div>
-                                    <div class="item-row">
-                                        <svg class="item-sparkline" viewBox="0 0 50 24"><polyline fill="none" stroke="#0FB5A6" stroke-width="1.5" points="0,15 10,14 20,14 30,13 40,13 50,12"/></svg>
-                                        <div class="item-info">
-                                            <div class="item-name">Savings Account</div>
-                                            <div class="item-updated">Updated 1 day ago</div>
-                                        </div>
-                                        <div class="item-value">
-                                            <div class="item-amount">€45.2k</div>
-                                            <div class="item-delta positive">+0.4% €180</div>
-                                        </div>
-                                    </div>
-                                    <div class="item-row">
-                                        <svg class="item-sparkline" viewBox="0 0 50 24"><polyline fill="none" stroke="#F04438" stroke-width="1.5" points="0,8 10,10 20,12 30,14 40,16 50,18"/></svg>
-                                        <div class="item-info">
-                                            <div class="item-name">Mortgage</div>
-                                            <div class="item-updated">Updated 1 week ago</div>
-                                        </div>
-                                        <div class="item-value">
-                                            <div class="item-amount">-€180.0k</div>
-                                            <div class="item-delta negative">-1.2% -€2.1k</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <!-- A real screenshot of the shipping app. This was a
+                                 hand-built HTML mock that misrepresented the UI: it
+                                 greeted "TrackMyGeld" where the app greets the user's
+                                 name, and showed a flat category list instead of the
+                                 allocation donut and currency/percent toggle. -->
+                            <img src="screenshots/app-networth.png" alt="TrackMyGeld's Net Worth screen, showing allocation by category and a list of assets and liabilities." class="phone-shot">
                         </div>
                     </div>
                 </div>
