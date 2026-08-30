@@ -1,6 +1,11 @@
 # TrackMyGeld — Website
 
-A modern, responsive "coming soon" landing page for TrackMyGeld with DNS setup via Cloudflare and email notification signup.
+The marketing site for [TrackMyGeld](https://apps.apple.com/app/id6797168965), a private net worth
+tracker for iPhone. Static HTML/CSS, no build step, served by nginx.
+
+Pages: `/` (home), `/support`, `/privacy`, `/terms`. The extensionless URLs come from
+the `try_files $uri $uri.html` rule in `nginx.conf` — the App Store listing links to
+`/privacy` and `/terms`, so that rule must survive any server change.
 
 ## 🚀 Quick Start
 
@@ -22,11 +27,10 @@ export SERVER_USER=ubuntu  # or your server username
 
 ### 3. Deploy to Server
 ```bash
-./deploy.sh
+docker compose up -d --build
 ```
 
 ### 4. Configure Cloudflare DNS
-Follow the detailed steps in [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md):
 - Add A record: `trackmygeld` → `YOUR_SERVER_IP` (with Cloudflare proxy)
 - Optional: Add CNAME for www subdomain
 - Wait for DNS propagation (5-15 minutes)
@@ -41,29 +45,31 @@ curl https://trackmygeld.vimleshdev.com
 
 ```
 TrackMyGeldWeb/
-├── index.html                 # Coming soon landing page
+├── index.html                 # Home page
+├── support.html               # /support
+├── privacy.html               # /privacy — linked from the App Store listing
+├── terms.html                 # /terms   — linked from the App Store listing
+├── styles.css                 # Shared stylesheet and design tokens
+├── icon.svg                   # Favicon / logo mark
+├── screenshots/               # Real app screenshots used in the phone frames
+├── serve.py                   # Local preview server (mimics the nginx try_files rule)
 ├── nginx.conf                 # Nginx server configuration
-├── deploy.sh                  # Automated deployment script
-├── cloudflare-dns.json        # DNS configuration reference
-├── CLOUDFLARE_SETUP.md        # Detailed setup guide
-├── apache.conf                # Apache configuration (alternative)
-├── .gitignore                 # Git ignore file
+├── Dockerfile                 # Container image
+├── docker-compose.yml         # Container orchestration
 └── README.md                  # This file
 ```
 
 ## 📋 Key Features
 
 ✨ **Modern Design**
-- Beautiful gradient background
+- Responsive from 390px up
 - Smooth animations and transitions
-- Mobile responsive
-- Dark theme support ready
+- Automatic dark mode
 
-📧 **Email Signup**
-- Simple email collection form
-- Client-side validation
-- Success feedback
-- No backend required (can be enhanced)
+🎨 **Design System**
+- Tokens in `styles.css`, light and dark via `prefers-color-scheme`
+- Reveal-on-scroll that degrades to fully visible without JavaScript
+- Real app screenshots in CSS-drawn phone frames
 
 🔒 **Security**
 - XSS protection headers
@@ -79,20 +85,18 @@ TrackMyGeldWeb/
 
 ## 🛠️ Configuration
 
-### Update Landing Page Content
-Edit `index.html` to:
-- Change the main heading and subtitle
-- Update feature descriptions
-- Modify colors and styling
-- Add your social media links
+### Update Page Content
+Copy and markup live directly in the `.html` files. Colors, spacing, type scale
+and every component style live in `styles.css` — change the tokens at the top of
+that file rather than hard-coding values in a page.
 
-### Email Collection Backend
-Currently, the form uses client-side JavaScript. For production:
+### Updating App Store Details
+The App Store link `https://apps.apple.com/app/id6797168965` appears in both the
+nav and the closing CTA of each page. Version, price and requirements shown on
+the site (currently free, iOS 26+) come from the live listing:
 
-```javascript
-// Option 1: Use Mailchimp API
-// Option 2: Use a simple backend service
-// Option 3: Use serverless functions (Cloudflare Workers)
+```bash
+curl -s "https://itunes.apple.com/lookup?id=6797168965" | python3 -m json.tool
 ```
 
 ### Custom Domain
@@ -103,9 +107,9 @@ The setup uses `trackmygeld.vimleshdev.com`. To use a different domain:
 
 ## 📝 Deployment Options
 
-### Option A: Traditional Server (Recommended for starting)
+### Option A: Docker (Recommended)
 ```bash
-SERVER_IP=192.168.1.100 SERVER_USER=ubuntu ./deploy.sh
+docker compose up -d --build
 ```
 
 ### Option B: Cloudflare Pages (Free Hosting)
@@ -116,8 +120,13 @@ SERVER_IP=192.168.1.100 SERVER_USER=ubuntu ./deploy.sh
 
 ### Option C: Manual Deploy
 ```bash
-scp index.html user@server:/var/www/trackmygeld.vimleshdev.com/html/
+rsync -av --delete \
+  index.html support.html privacy.html terms.html styles.css icon.svg screenshots/ \
+  user@server:/var/www/trackmygeld.vimleshdev.com/html/
 ```
+
+Copy every file, not just `index.html` — the page now depends on `styles.css`,
+`icon.svg` and `screenshots/`.
 
 ## 🔐 SSL/TLS Setup
 
@@ -152,12 +161,13 @@ tail -f /var/log/nginx/trackmygeld_error.log
 
 ### Local Testing
 ```bash
-# Simple Python server
-python3 -m http.server 8000
-
-# Or using Node.js
-npx http-server
+python3 serve.py          # http://localhost:8765
+python3 serve.py 3000     # or pick a port
 ```
+
+Use `serve.py` rather than `python3 -m http.server`: the plain server has no
+`try_files` equivalent, so `/privacy`, `/terms` and `/support` all 404 and you
+end up testing links that work in production and vice versa.
 
 ### DNS Testing
 ```bash
@@ -210,12 +220,12 @@ sudo systemctl reload nginx
 ## 📚 Next Steps
 
 1. **Customize Content**
-   - Edit messaging in index.html
-   - Add your branding/colors
-   - Update social links
+   - Edit copy in the `.html` files
+   - Adjust tokens in `styles.css`
 
-2. **Set Up Email Collection**
-   - Choose email service (Mailchimp, SendGrid, etc.)
+2. **Add a proper OG image**
+   - `og:image` currently points at a tall app screenshot
+   - A 1200×630 card would preview far better on social
    - Add backend for email storage
    - Set up notification emails
 
@@ -247,10 +257,10 @@ Free to use and modify for your project.
 
 ## 📞 Support
 
-Questions or issues? Check [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md) for detailed troubleshooting.
+Questions or issues? Email trackmygeld@vimleshpandey.com
 
 ---
 
-**Last Updated:** August 1, 2026  
+**Last Updated:** August 28, 2026  
 **Domain:** trackmygeld.vimleshdev.com  
-**Status:** Coming Soon 🚀
+**Status:** Live on the App Store 🚀

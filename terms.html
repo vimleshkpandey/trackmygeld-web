@@ -4,33 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terms of Use — TrackMyGeld</title>
-  <style>
-    :root { color-scheme: light dark; --ink: #0E1726; --muted: #667085; --bg: #F4F6FA; --card: #fff; --accent: #1466E0; }
-    @media (prefers-color-scheme: dark) {
-      :root { --ink: #F5F7FA; --muted: #9AA4B2; --bg: #11151C; --card: #1A1F28; --accent: #4C9AF5; }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 2rem 1.25rem 4rem;
-      font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--ink); background: var(--bg);
-    }
-    main { max-width: 44rem; margin: 0 auto; }
-    h1 { font-size: 2rem; margin: 0 0 .25rem; letter-spacing: -0.02em; }
-    h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; letter-spacing: -0.01em; }
-    p { margin: 0 0 1rem; color: var(--muted); }
-    .lede { background: var(--card); border-radius: 16px; padding: 1.25rem 1.5rem; margin: 1.5rem 0 2rem; }
-    .lede p { color: var(--ink); margin-bottom: .5rem; }
-    .date { font-size: .875rem; color: var(--muted); margin: 0; }
-    a { color: var(--accent); }
-    footer { margin-top: 3rem; font-size: .875rem; color: var(--muted); }
-  </style>
+  <meta name="description" content="Terms of Use for TrackMyGeld, a manual net worth tracker for iPhone.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <main>
+
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="/">
+      <svg class="nav__mark" viewBox="0 0 96 96" aria-hidden="true">
+        <path d="M16 70 L36 52 L52 60 L80 24" stroke="url(#navGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M80 24 C74 22 68 24 66 30 C72 32 78 30 80 24 Z" fill="#0FB5A6"/>
+        <path d="M80 24 C82 18 80 12 74 10 C72 16 74 22 80 24 Z" fill="#2E8FF0"/>
+        <defs>
+          <linearGradient id="navGrad" x1="16" y1="70" x2="80" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1466E0"/>
+            <stop offset="100%" stop-color="#0F4FB8"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      TrackMyGeld
+    </a>
+    <div class="nav__links">
+      <a href="/#how">How it works</a>
+      <a href="/#features">Features</a>
+      <a href="/support">Support</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+    <a class="nav__cta" href="https://apps.apple.com/app/id6797168965">Download for iPhone</a>
+  </div>
+</nav>
+
+<main class="doc">
     <h1>Terms of Use</h1>
-    <p class="date">TrackMyGeld · Effective 1 August 2026</p>
-    <div class="lede">
+    <p class="doc__date">TrackMyGeld · Effective 1 August 2026</p>
+    <div class="doc__lede">
       <p>TrackMyGeld is a manual net worth tracker. It records the numbers you enter, on your device. It is not financial advice, it is not a substitute for your own records, and it is used entirely at your own risk.</p>
     </div>
     <section>
@@ -81,9 +94,25 @@
       <h2>Contact</h2>
       <p>Questions about these terms: <a href="mailto:trackmygeld@vimleshpandey.com">trackmygeld@vimleshpandey.com</a></p>
     </section>
-    <footer>
+    <div class="doc__foot">
       <p>This page mirrors the Terms of Use shown inside TrackMyGeld under Account → About.</p>
-    </footer>
+    </div>
   </main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <span>&copy; 2026 Vimlesh Pandey</span>
+    <nav class="footer__links">
+      <a href="/">Home</a>
+      <a href="/support">Support</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:trackmygeld@vimleshpandey.com">Contact</a>
+      <a href="https://apps.apple.com/app/id6797168965">App Store</a>
+    </nav>
+  </div>
+  <p class="footer__fine">TrackMyGeld records the numbers you enter. It is not financial advice, and it doesn&rsquo;t connect to your bank.</p>
+</footer>
+
 </body>
 </html>

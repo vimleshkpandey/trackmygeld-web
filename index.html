@@ -1,1325 +1,417 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TrackMyGeld - Smart financial management for iOS. Track your net worth, manage assets and liabilities, set goals, and gain insights with beautiful visualizations.">
-    <meta name="theme-color" content="#1466E0">
-    <title>TrackMyGeld - Smart Financial Management for iOS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --accent: #1466E0;
-            --accent-gradient-top: #2E8FF0;
-            --accent-gradient-bottom: #0F4FB8;
-            --secondary: #0FB5A6;
-            --positive: #12B76A;
-            --negative: #F04438;
-            --ink: #0E1726;
-            --muted: #667085;
-            --muted-soft: #98A0AD;
-            --surface: #FFFFFF;
-            --background: #F4F6FA;
-            --border: #E5E9F0;
-            --border-soft: #EEF1F6;
-            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --accent: #4C9AF5;
-                --accent-gradient-top: #2E8FF0;
-                --accent-gradient-bottom: #0F4FB8;
-                --secondary: #2DD4C2;
-                --positive: #2ECB82;
-                --negative: #F0836C;
-                --ink: #FFFFFF;
-                --muted: #98A0AD;
-                --muted-soft: #98A0AD;
-                --surface: #1C1C1E;
-                --background: #000000;
-                --border: #2C2C2E;
-                --border-soft: #38383A;
-            }
-        }
-
-        body {
-            font-family: var(--font-family);
-            background: var(--background);
-            color: var(--ink);
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        a:hover {
-            color: var(--accent-gradient-top);
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* Header */
-        header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(244, 246, 250, 0.8);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-            z-index: 100;
-            transition: background 0.3s ease, border-color 0.3s ease;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            header {
-                background: rgba(0, 0, 0, 0.8);
-            }
-        }
-
-        .header-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 64px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 20px;
-            color: var(--ink);
-        }
-
-        .logo-mark {
-            width: 32px;
-            height: 32px;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 32px;
-        }
-
-        .nav-links a {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--muted);
-            transition: color 0.2s ease;
-        }
-
-        .nav-links a:hover {
-            color: var(--ink);
-        }
-
-        /* `.nav-links a` (0,2,0) outranks `.btn-primary` (0,1,0), so the header
-           CTA inherited the muted nav colour and rendered as low-contrast grey
-           on the blue gradient. Match the specificity to win it back. */
-        .nav-links a.btn-primary,
-        .nav-links a.btn-primary:hover {
-            color: #FFFFFF;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border: none;
-            text-decoration: none;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-gradient-top) 0%, var(--accent-gradient-bottom) 100%);
-            color: white;
-            box-shadow: 0 4px 14px rgba(20, 102, 224, 0.35);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(20, 102, 224, 0.45);
-            color: white;
-        }
-
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-
-        .btn-secondary {
-            background: var(--surface);
-            color: var(--ink);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            background: var(--border-soft);
-            color: var(--ink);
-        }
-
-        /* Hero Section */
-        .hero {
-            padding: 140px 0 80px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(20, 102, 224, 0.08) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .hero-inner {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 60px;
-            align-items: center;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: linear-gradient(135deg, rgba(20, 102, 224, 0.1) 0%, rgba(15, 181, 166, 0.1) 100%);
-            border: 1px solid rgba(20, 102, 224, 0.2);
-            border-radius: 100px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--accent);
-            margin-bottom: 24px;
-        }
-
-        .hero-badge::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: var(--positive);
-            border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        h1 {
-            font-size: 56px;
-            font-weight: 700;
-            line-height: 1.1;
-            letter-spacing: -1.5px;
-            margin-bottom: 20px;
-            color: var(--ink);
-        }
-
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 38px;
-            }
-        }
-
-        .hero-subtitle {
-            font-size: 20px;
-            font-weight: 400;
-            color: var(--muted);
-            line-height: 1.6;
-            margin-bottom: 32px;
-            max-width: 480px;
-        }
-
-        .hero-cta {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-bottom: 32px;
-        }
-
-        .hero-trust {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            font-size: 13px;
-            color: var(--muted-soft);
-        }
-
-        .hero-trust svg {
-            flex-shrink: 0;
-        }
-
-        /* Phone Mockup */
-        .phone-mockup {
-            position: relative;
-        }
-
-        /* Glass only reads as glass if there is something behind it to refract.
-           This soft brand-coloured bloom sits under the frame and gives the rim
-           and its blur something to pick up, instead of white-on-near-white. */
-        .phone-mockup::before {
-            content: '';
-            position: absolute;
-            top: 8%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 118%;
-            height: 84%;
-            background:
-                radial-gradient(closest-side, rgba(20, 102, 224, 0.30), transparent 72%),
-                radial-gradient(closest-side at 78% 82%, rgba(15, 181, 166, 0.26), transparent 70%);
-            filter: blur(46px);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .phone-mockup .phone-frame {
-            z-index: 1;
-        }
-
-        .phone-frame {
-            /* Enlarged from 300x630. The hero holds a real screenshot of a
-               dense financial screen; at the old size the app's ~12pt text
-               downscaled to roughly 3px and turned to mush. */
-            width: 340px;
-            height: 714px;
-            /* Liquid glass rather than the old opaque black slab: a thin
-               translucent rim that picks up the page behind it, with a bright
-               top edge and a cool shadow instead of a heavy dark one. */
-            background:
-                linear-gradient(150deg,
-                    rgba(255, 255, 255, 0.65) 0%,
-                    rgba(255, 255, 255, 0.18) 38%,
-                    rgba(255, 255, 255, 0.10) 62%,
-                    rgba(255, 255, 255, 0.45) 100%);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            border-radius: 46px;
-            padding: 7px;
-            box-shadow:
-                0 0 0 1px rgba(20, 102, 224, 0.10),
-                0 32px 70px rgba(15, 79, 184, 0.22),
-                0 6px 18px rgba(14, 23, 38, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.95),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.45);
-            position: relative;
-            margin: 0 auto;
-        }
-
-        /* Specular sheen sweeping across the glass. */
-        .phone-frame::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(115deg,
-                rgba(255, 255, 255, 0.55) 0%,
-                rgba(255, 255, 255, 0) 32%,
-                rgba(255, 255, 255, 0) 68%,
-                rgba(255, 255, 255, 0.28) 100%);
-            pointer-events: none;
-            z-index: 5;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .phone-frame {
-                background:
-                    linear-gradient(150deg,
-                        rgba(255, 255, 255, 0.22) 0%,
-                        rgba(255, 255, 255, 0.06) 38%,
-                        rgba(255, 255, 255, 0.03) 62%,
-                        rgba(255, 255, 255, 0.14) 100%);
-                border-color: rgba(255, 255, 255, 0.22);
-                box-shadow:
-                    0 32px 70px rgba(0, 0, 0, 0.55),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-                    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
-            }
-
-            .phone-frame::after {
-                background: linear-gradient(115deg,
-                    rgba(255, 255, 255, 0.20) 0%,
-                    rgba(255, 255, 255, 0) 32%,
-                    rgba(255, 255, 255, 0) 68%,
-                    rgba(255, 255, 255, 0.10) 100%);
-            }
-        }
-
-        .phone-frame::before {
-            content: '';
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 130px;
-            height: 6px;
-            background: #2a2a3e;
-            border-radius: 3px;
-            z-index: 10;
-        }
-
-        /* The hero now holds a real device screenshot, which brings its own
-           status bar and Dynamic Island — so the drawn speaker slit above
-           would sit on top of them. Hide it when a screenshot is present. */
-        .phone-frame:has(.phone-shot)::before {
-            display: none;
-        }
-
-        .phone-shot {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
-            border-radius: 40px;
-        }
-
-        .phone-screen {
-            width: 100%;
-            height: 100%;
-            background: var(--background);
-            /* Follows the thinner glass rim (46px frame − 7px padding). */
-            border-radius: 40px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .phone-content {
-            padding: 20px 16px 24px;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .app-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 16px;
-        }
-
-        .app-greeting {
-            font-size: 13px;
-            color: var(--muted-soft);
-            font-weight: 500;
-        }
-
-        .app-name {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--ink);
-            letter-spacing: -0.5px;
-        }
-
-        .app-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--accent-gradient-top), var(--accent-gradient-bottom));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 700;
-            font-size: 14px;
-        }
-
-        .app-graph-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 16px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .graph-tabs {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 16px;
-        }
-
-        .graph-tab {
-            flex: 1;
-            padding: 8px 12px;
-            background: var(--background);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--muted);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .graph-tab.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: white;
-        }
-
-        .donut-chart {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 140px;
-        }
-
-        .donut-svg {
-            width: 110px;
-            height: 110px;
-        }
-
-        .donut-legend {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            flex: 1;
-            margin-left: 16px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .legend-color {
-            width: 10px;
-            height: 10px;
-            border-radius: 2px;
-            flex-shrink: 0;
-        }
-
-        .legend-label {
-            font-size: 11px;
-            color: var(--muted-soft);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .legend-value {
-            font-size: 12px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            color: var(--ink);
-        }
-
-        .net-worth-total {
-            text-align: center;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-soft);
-        }
-
-        .net-worth-label {
-            font-size: 11px;
-            color: var(--muted-soft);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
-        }
-
-        .net-worth-value {
-            font-size: 32px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            color: var(--ink);
-            line-height: 1.2;
-        }
-
-        .net-worth-value.positive {
-            color: var(--positive);
-        }
-
-        .net-worth-change {
-            font-size: 12px;
-            font-weight: 500;
-            margin-top: 4px;
-        }
-
-        .net-worth-change.positive {
-            color: var(--positive);
-        }
-
-        .items-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .section-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        .item-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-        }
-
-        .item-sparkline {
-            width: 50px;
-            height: 24px;
-            flex-shrink: 0;
-        }
-
-        .item-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .item-name {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--ink);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .item-updated {
-            font-size: 10px;
-            color: var(--muted-soft);
-        }
-
-        .item-value {
-            text-align: right;
-        }
-
-        .item-amount {
-            font-size: 14px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            color: var(--ink);
-        }
-
-        .item-delta {
-            font-size: 10px;
-            font-weight: 500;
-        }
-
-        .item-delta.positive {
-            color: var(--positive);
-        }
-
-        .item-delta.negative {
-            color: var(--negative);
-        }
-
-        /* Features Section */
-        .features {
-            padding: 100px 0;
-            background: var(--surface);
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .section-header-main {
-            text-align: center;
-            max-width: 640px;
-            margin: 0 auto 60px;
-        }
-
-        .section-label {
-            display: inline-block;
-            padding: 6px 14px;
-            background: linear-gradient(135deg, rgba(20, 102, 224, 0.1), rgba(15, 181, 166, 0.1));
-            border: 1px solid rgba(20, 102, 224, 0.2);
-            border-radius: 100px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--accent);
-            margin-bottom: 16px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .section-header-main h2 {
-            font-size: 40px;
-            font-weight: 700;
-            line-height: 1.2;
-            letter-spacing: -1px;
-            color: var(--ink);
-        }
-
-        @media (max-width: 768px) {
-            .section-header-main h2 {
-                font-size: 30px;
-            }
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-
-        @media (max-width: 900px) {
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .feature-card {
-            background: var(--background);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 32px;
-            transition: all 0.3s ease;
-        }
-
-        .feature-card:hover {
-            border-color: var(--accent);
-            box-shadow: 0 12px 32px rgba(20, 102, 224, 0.1);
-            transform: translateY(-4px);
-        }
-
-        .feature-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
-
-        .feature-icon.networth {
-            background: linear-gradient(135deg, var(--accent-gradient-top), var(--accent-gradient-bottom));
-        }
-
-        .feature-icon.insights {
-            background: linear-gradient(135deg, var(--secondary), #0FA398);
-        }
-
-        .feature-icon.goals {
-            background: linear-gradient(135deg, #E08E45, #D47D3A);
-        }
-
-        .feature-icon.activity {
-            background: linear-gradient(135deg, var(--tertiary), var(--accent));
-        }
-
-        .feature-icon.security {
-            background: linear-gradient(135deg, var(--positive), #10A05A);
-        }
-
-        .feature-icon.multi-currency {
-            background: linear-gradient(135deg, var(--category-purple), var(--accent));
-        }
-
-        .feature-icon svg {
-            width: 24px;
-            height: 24px;
-            color: white;
-        }
-
-        .feature-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: var(--ink);
-            margin-bottom: 8px;
-        }
-
-        .feature-desc {
-            font-size: 14px;
-            color: var(--muted);
-            line-height: 1.6;
-        }
-
-        /* Screenshots Section */
-        .screenshots {
-            padding: 100px 0;
-        }
-
-        .screenshots-header {
-            text-align: center;
-            max-width: 640px;
-            margin: 0 auto 50px;
-        }
-
-        .screenshots-carousel {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-
-        @media (max-width: 900px) {
-            .screenshots-carousel {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .screenshot-card {
-            position: relative;
-            border-radius: 20px;
-            overflow: hidden;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            aspect-ratio: 390 / 844;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .screenshot-card:hover {
-            transform: scale(1.02);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-            border-color: var(--accent);
-        }
-
-        .screenshot-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-
-        .screenshot-card:hover img {
-            transform: scale(1.05);
-        }
-
-        .screenshot-label {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 20px;
-            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.8) 100%);
-            color: white;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        /* Download Section */
-        .download {
-            padding: 100px 0;
-            background: linear-gradient(135deg, var(--accent-gradient-top) 0%, var(--accent-gradient-bottom) 100%);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .download::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -10%;
-            width: 500px;
-            height: 500px;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-        }
-
-        .download-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 40px;
-            position: relative;
-            z-index: 1;
-        }
-
-        @media (max-width: 768px) {
-            .download-inner {
-                flex-direction: column;
-                text-align: center;
-            }
-        }
-
-        .download-content h2 {
-            font-size: 40px;
-            font-weight: 700;
-            line-height: 1.2;
-            letter-spacing: -1px;
-            color: white;
-            margin-bottom: 16px;
-        }
-
-        @media (max-width: 768px) {
-            .download-content h2 {
-                font-size: 30px;
-            }
-        }
-
-        .download-content p {
-            font-size: 18px;
-            color: rgba(255, 255, 255, 0.9);
-            margin-bottom: 28px;
-            max-width: 400px;
-        }
-
-        .app-store-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            padding: 16px 24px;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 16px;
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-
-        .app-store-badge:hover {
-            background: rgba(0, 0, 0, 0.3);
-            border-color: rgba(255, 255, 255, 0.4);
-            transform: translateY(-2px);
-        }
-
-        .app-store-badge svg {
-            width: 28px;
-            height: 28px;
-            flex-shrink: 0;
-        }
-
-        .app-store-text {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .app-store-text span:first-child {
-            font-size: 12px;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.7);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .app-store-text span:last-child {
-            font-size: 20px;
-            font-weight: 700;
-            color: white;
-        }
-
-        .download-phone {
-            width: 250px;
-            height: 525px;
-            flex-shrink: 0;
-        }
-
-        /* Footer */
-        footer {
-            padding: 60px 0 30px;
-            background: var(--surface);
-            border-top: 1px solid var(--border);
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr repeat(3, 1fr);
-            gap: 40px;
-            margin-bottom: 40px;
-        }
-
-        @media (max-width: 768px) {
-            .footer-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .footer-brand .logo {
-            margin-bottom: 16px;
-        }
-
-        .footer-brand p {
-            font-size: 14px;
-            color: var(--muted);
-            line-height: 1.7;
-            max-width: 280px;
-        }
-
-        .footer-column h4 {
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--muted-soft);
-            margin-bottom: 16px;
-        }
-
-        .footer-column a {
-            display: block;
-            font-size: 14px;
-            color: var(--muted);
-            margin-bottom: 10px;
-            transition: color 0.2s ease;
-        }
-
-        .footer-column a:hover {
-            color: var(--accent);
-        }
-
-        .footer-bottom {
-            padding-top: 30px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .footer-bottom p {
-            font-size: 13px;
-            color: var(--muted-soft);
-        }
-
-        .footer-links {
-            display: flex;
-            gap: 24px;
-        }
-
-        .footer-links a {
-            font-size: 13px;
-            color: var(--muted-soft);
-        }
-
-        .footer-links a:hover {
-            color: var(--accent);
-        }
-
-        /* Reduced motion */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrackMyGeld — Your net worth, one clear number</title>
+  <meta name="description" content="TrackMyGeld is a private net worth tracker for iPhone. Add what you own and what you owe, update the values when they change, and see one clear number. No bank logins, no account, no tracking.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+  <meta name="apple-itunes-app" content="app-id=6797168965">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TrackMyGeld — Your net worth, one clear number">
+  <meta property="og:description" content="A private net worth tracker for iPhone. No bank logins, no account, no tracking. Now on the App Store.">
+  <meta property="og:url" content="https://trackmygeld.vimleshdev.com">
+  <meta property="og:image" content="https://trackmygeld.vimleshdev.com/screenshots/app-networth.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="TrackMyGeld — Your net worth, one clear number">
+  <meta name="twitter:description" content="A private net worth tracker for iPhone. No bank logins, no account, no tracking.">
+  <meta name="twitter:image" content="https://trackmygeld.vimleshdev.com/screenshots/app-networth.png">
+
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <!-- Header -->
-    <header>
-        <div class="container header-inner">
-            <a href="/" class="logo">
-                <svg class="logo-mark" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <!-- Trend line -->
-                    <path d="M16 70 L36 52 L52 60 L80 24" 
-                          stroke="url(#logoGradient)" 
-                          stroke-width="7" 
-                          stroke-linecap="round" 
-                          stroke-linejoin="round"/>
-                    <!-- Lower petal -->
-                    <path d="M80 24 C74 22 68 24 66 30 C72 32 78 30 80 24 Z" 
-                          fill="#0FB5A6"/>
-                    <!-- Upper petal -->
-                    <path d="M80 24 C82 18 80 12 74 10 C72 16 74 22 80 24 Z" 
-                          fill="#2E8FF0"/>
-                    <defs>
-                        <linearGradient id="logoGradient" x1="16" y1="70" x2="80" y2="24" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#1466E0"/>
-                            <stop offset="100%" stop-color="#0F4FB8"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-                TrackMyGeld
-            </a>
-            <nav class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#screenshots">Screenshots</a>
-                <a href="support.html">Support</a>
-                <a href="privacy.html">Privacy</a>
-                <!-- Swap href to https://apps.apple.com/app/id6797168965 and the
-                     label back to "Download on App Store" once the app is live. -->
-                <a href="support.html" class="btn btn-primary" style="padding: 10px 20px; font-size: 13px;">Coming to the App Store</a>
-            </nav>
-        </div>
-    </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="container">
-            <div class="hero-inner">
-                <div class="hero-content">
-                    <div class="hero-badge">
-                        <span></span>
-                        <!-- The app has not shipped yet; claiming availability
-                             here would be false, and App Review reads this page
-                             via the support/privacy URLs. Restore "Now available
-                             on the App Store" on release day. -->
-                        Coming soon to the App Store
-                    </div>
-                    <h1>Smart financial management, <br>designed for iOS.</h1>
-                    <p class="hero-subtitle">Track your net worth, manage assets and liabilities, set financial goals, and gain actionable insights — all in a beautiful, privacy-first app built natively for iPhone.</p>
-                    <div class="hero-cta">
-                        <!-- Same as the header button: becomes the real App Store
-                             link once the app is released. -->
-                        <a href="support.html" class="btn btn-primary" style="padding: 16px 32px; font-size: 15px;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M12 3v12M8 11l4 4 4-4"/>
-                                <path d="M4 21h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/>
-                            </svg>
-                            Coming soon for iOS
-                        </a>
-                        <a href="#features" class="btn btn-secondary" style="padding: 16px 32px; font-size: 15px;">Explore Features</a>
-                    </div>
-                    <div class="hero-trust">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        </svg>
-                        <span>Your data stays on your device • No account required • Works offline</span>
-                    </div>
-                </div>
-                <div class="phone-mockup" aria-hidden="true">
-                    <div class="phone-frame">
-                        <div class="phone-screen">
-                            <!-- A real screenshot of the shipping app. This was a
-                                 hand-built HTML mock that misrepresented the UI: it
-                                 greeted "TrackMyGeld" where the app greets the user's
-                                 name, and showed a flat category list instead of the
-                                 allocation donut and currency/percent toggle. -->
-                            <img src="screenshots/app-networth.png?v=2" alt="TrackMyGeld's Net Worth screen, showing allocation by category and a list of assets and liabilities." class="phone-shot">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="/">
+      <svg class="nav__mark" viewBox="0 0 96 96" aria-hidden="true">
+        <path d="M16 70 L36 52 L52 60 L80 24" stroke="url(#navGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M80 24 C74 22 68 24 66 30 C72 32 78 30 80 24 Z" fill="#0FB5A6"/>
+        <path d="M80 24 C82 18 80 12 74 10 C72 16 74 22 80 24 Z" fill="#2E8FF0"/>
+        <defs>
+          <linearGradient id="navGrad" x1="16" y1="70" x2="80" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1466E0"/>
+            <stop offset="100%" stop-color="#0F4FB8"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      TrackMyGeld
+    </a>
+    <div class="nav__links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#pro">Pro</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="nav__cta" href="https://apps.apple.com/app/id6797168965">Download for iPhone</a>
+  </div>
+</nav>
 
-    <!-- Features Section -->
-    <section class="features" id="features">
-        <div class="container">
-            <div class="section-header-main">
-                <span class="section-label">Features</span>
-                <h2>Everything you need to build wealth</h2>
-            </div>
-            <div class="features-grid">
-                <article class="feature-card">
-                    <div class="feature-icon networth">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">Net Worth Dashboard</h3>
-                    <p class="feature-desc">Real-time net worth tracking with beautiful allocation donut, assets vs liabilities bars, and historical trend charts. Multi-currency support with live FX rates.</p>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon insights">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M18 20V10M12 20V4M6 20v-6"/>
-                            <path d="M2 16h20M2 12h20M2 8h20"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">Smart Insights</h3>
-                    <p class="feature-desc">Month-over-month change tracking, custom date comparisons, per-item sparklines, and detailed analytics. Filter and sort by name, value, type, or change percentage.</p>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon goals">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"/>
-                            <path d="M12 6v6l4 2"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">Net Worth Goals</h3>
-                    <p class="feature-desc">Set target net worth goals with deadlines. Track progress visually with automatic milestone celebrations and deadline reminders.</p>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon activity">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                            <polyline points="22 4 12 14.01 9 11.01"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">Bulk Update & Activity</h3>
-                    <p class="feature-desc">Quick bulk value updates for multiple items. Full transaction history with timestamps. Export data to CSV (Pro feature).</p>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon security">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">Privacy & Security</h3>
-                    <p class="feature-desc">Face ID / Touch ID lock, local-first storage with SwiftData, no cloud sync unless you choose it. Your financial data never leaves your device.</p>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon multi-currency">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"/>
-                            <path d="M12 6v12M6 12h12"/>
-                        </svg>
-                    </div>
-                    <h3 class="feature-title">Multi-Currency Support</h3>
-                    <p class="feature-desc">Track assets in 150+ currencies with automatic exchange rate updates. View everything converted to your home currency instantly.</p>
-                </article>
-            </div>
-        </div>
-    </section>
+<!-- Hero -->
+<header class="hero">
+  <span class="dot dot--1" aria-hidden="true"></span>
+  <span class="dot dot--2" aria-hidden="true"></span>
+  <span class="dot dot--3" aria-hidden="true"></span>
 
-    <!-- Screenshots Section -->
-    <section class="screenshots" id="screenshots">
-        <div class="container">
-            <div class="screenshots-header">
-                <span class="section-label">App Store</span>
-                <h2>See TrackMyGeld in action</h2>
-            </div>
-            <div class="screenshots-carousel">
-                <a href="screenshots/app-networth.png?v=2" class="screenshot-card" target="_blank" rel="noopener">
-                    <img src="screenshots/app-networth.png?v=2" alt="Allocation by category with a donut chart, total net worth, and the list of assets and liabilities." loading="lazy">
-                    <div class="screenshot-label">Net Worth Dashboard</div>
-                </a>
-                <a href="screenshots/app-trend.png?v=2" class="screenshot-card" target="_blank" rel="noopener">
-                    <img src="screenshots/app-trend.png?v=2" alt="Net worth over time, with milestones marked as they are passed." loading="lazy">
-                    <div class="screenshot-label">Historical Trend</div>
-                </a>
-                <a href="screenshots/app-insights.png?v=2" class="screenshot-card" target="_blank" rel="noopener">
-                    <img src="screenshots/app-insights.png?v=2" alt="Growth by period, largest asset, highest debt, debt ratio, and cash allocation." loading="lazy">
-                    <div class="screenshot-label">Insights &amp; Analytics</div>
-                </a>
-                <a href="screenshots/app-reports.png?v=2" class="screenshot-card" target="_blank" rel="noopener">
-                    <img src="screenshots/app-reports.png?v=2" alt="Net worth over a chosen range, with an assets, liabilities, and net worth breakdown." loading="lazy">
-                    <div class="screenshot-label">Reports</div>
-                </a>
-                <a href="screenshots/app-detail.png?v=2" class="screenshot-card" target="_blank" rel="noopener">
-                    <img src="screenshots/app-detail.png?v=2" alt="A single asset's full value history and its change over time." loading="lazy">
-                    <div class="screenshot-label">Value History</div>
-                </a>
-                <a href="screenshots/app-add.png?v=2" class="screenshot-card" target="_blank" rel="noopener">
-                    <img src="screenshots/app-add.png?v=2" alt="Adding an asset or a liability, or logging today's value for one already tracked." loading="lazy">
-                    <div class="screenshot-label">Add Assets &amp; Liabilities</div>
-                </a>
-            </div>
-        </div>
-    </section>
+  <div class="hero__divider" aria-hidden="true"></div>
+  <h1>Your net worth,<br>one clear number.</h1>
+  <p class="hero__sub">Add what you own and what you owe, update the values when they change, and watch a single figure tell you where you actually stand. No bank logins. Nothing leaves your iPhone unless you ask it to.</p>
 
-    <!-- Download Section -->
-    <section class="download">
-        <div class="container">
-            <div class="download-inner">
-                <div class="download-content">
-                    <h2>Ready to take control of your finances?</h2>
-                    <!-- Was "Join thousands of users…", which was untrue: the app
-                         has not been released and has no users yet. -->
-                    <p>Track your net worth with TrackMyGeld. Free to download, no ads, no tracking.</p>
-                    <a href="support.html" class="app-store-badge">
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M18.17 11h-1.57v-3.83a0.5 0.5 0 0 0-0.5-0.5h-2.4v.5H13.5v2.83h1.57v3.34a5.5 5.5 0 0 0 5.5 5.5h2.5a0.5 0.5 0 0 0 .5-0.5v-5a0.5 0.5 0 0 0-0.5-0.5h-2.5zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/>
-                        </svg>
-                        <div class="app-store-text">
-                            <span>Coming soon to the</span>
-                            <span>App Store</span>
-                        </div>
-                    </a>
-                </div>
-                <div class="download-phone" aria-hidden="true">
-                    <svg viewBox="0 0 250 525" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="12" y="12" width="226" height="501" rx="38" fill="#1a1a2e"/>
-                        <rect x="24" y="24" width="202" height="477" rx="30" fill="#F4F6FA"/>
-                        <rect x="86" y="36" width="78" height="4" rx="2" fill="#2a2a3e"/>
-                        <!-- Logo on screen -->
-                        <g transform="translate(95, 100) scale(1.2)">
-                            <path d="M16 70 L36 52 L52 60 L80 24" stroke="url(#dlGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                            <path d="M80 24 C74 22 68 24 66 30 C72 32 78 30 80 24 Z" fill="#0FB5A6"/>
-                            <path d="M80 24 C82 18 80 12 74 10 C72 16 74 22 80 24 Z" fill="#2E8FF0"/>
-                        </g>
-                        <defs>
-                            <linearGradient id="dlGrad" x1="16" y1="70" x2="80" y2="24" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#1466E0"/>
-                                <stop offset="100%" stop-color="#0F4FB8"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                </div>
-            </div>
-        </div>
-    </section>
+  <div class="hero__actions">
+    <a class="store-badge" href="https://apps.apple.com/app/id6797168965">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M16.36 12.72c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.15-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.98.9-3.77 2.29-1.61 2.79-.41 6.92 1.15 9.18.76 1.11 1.67 2.35 2.86 2.3 1.15-.04 1.58-.74 2.97-.74 1.39 0 1.78.74 2.99.72 1.24-.02 2.02-1.12 2.77-2.24.88-1.28 1.24-2.53 1.26-2.6-.03-.01-2.4-.92-2.42-3.66zM14.1 5.9c.63-.77 1.06-1.83.94-2.9-.91.04-2.02.61-2.67 1.37-.58.67-1.09 1.76-.96 2.79 1.02.08 2.06-.52 2.69-1.26z"/>
+      </svg>
+      <span>Download on the<br><small>App Store</small></span>
+    </a>
+    <a class="ghost-btn" href="#how">See how it works</a>
+  </div>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="logo">
-                        <svg class="logo-mark" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <path d="M16 70 L36 52 L52 60 L80 24" stroke="url(#footerGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M80 24 C74 22 68 24 66 30 C72 32 78 30 80 24 Z" fill="#0FB5A6"/>
-                            <path d="M80 24 C82 18 80 12 74 10 C72 16 74 22 80 24 Z" fill="#2E8FF0"/>
-                            <defs>
-                                <linearGradient id="footerGrad" x1="16" y1="70" x2="80" y2="24" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#1466E0"/>
-                                    <stop offset="100%" stop-color="#0F4FB8"/>
-                                </linearGradient>
-                            </defs>
-                        </svg>
-                        TrackMyGeld
-                    </a>
-                    <p>Smart financial management for iOS. Track your net worth, achieve your goals, and build lasting wealth — all with complete privacy.</p>
-                </div>
-                <div class="footer-column">
-                    <h4>Product</h4>
-                    <a href="#features">Features</a>
-                    <a href="#screenshots">Screenshots</a>
-                    <a href="support.html">Support</a>
-                    <a href="support.html">FAQ</a>
-                </div>
-                <div class="footer-column">
-                    <h4>Legal</h4>
-                    <a href="privacy.html">Privacy Policy</a>
-                    <a href="terms.html">Terms of Service</a>
-                </div>
-                <div class="footer-column">
-                    <h4>Contact</h4>
-                    <a href="mailto:trackmygeld@vimleshpandey.com">trackmygeld@vimleshpandey.com</a>
-                    <a href="support.html">Help Center</a>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2025 TrackMyGeld. All rights reserved.</p>
-                <div class="footer-links">
-                    <a href="privacy.html">Privacy</a>
-                    <a href="terms.html">Terms</a>
-                    <a href="support.html">Support</a>
-                </div>
-            </div>
+  <ul class="trust-row">
+    <li>No bank logins</li>
+    <li>No account required</li>
+    <li>Works offline</li>
+    <li>Free to use</li>
+  </ul>
+
+  <div class="hero__art reveal">
+    <div class="phonestage">
+      <div class="phonestage__blob phonestage__blob--blue" aria-hidden="true"></div>
+      <div class="phonestage__phone">
+        <div class="phoneframe">
+          <div class="phoneframe__island" aria-hidden="true"></div>
+          <img class="phoneframe__screen" src="/screenshots/app-networth.png?v=3" width="644" height="1400"
+               alt="TrackMyGeld's Net Worth screen: an allocation donut by category above a total net worth of 1,493,426.21 euros, with a list of assets and liabilities below.">
         </div>
-    </footer>
+      </div>
+      <div class="phonestage__toast phonestage__toast--top">
+        <span class="phonestage__toast-icon phonestage__toast-icon--green" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M17 7h-6M17 7v6"/></svg>
+        </span>
+        <span>
+          <strong>+3.57% this month</strong>
+          <small>Recalculated instantly</small>
+        </span>
+      </div>
+      <div class="phonestage__toast phonestage__toast--bottom">
+        <span class="phonestage__toast-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span>
+          <strong>Stays on your device</strong>
+          <small>No servers, no analytics</small>
+        </span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- How it works -->
+<section class="story" id="how">
+  <div class="story__intro reveal">
+    <span class="eyebrow">How it works</span>
+    <h2>Three things, done properly.</h2>
+    <p>TrackMyGeld doesn't guess at your finances. You tell it what you have, and it does the arithmetic — carefully, in every currency, and remembers every step.</p>
+  </div>
+
+  <article class="storyrow reveal">
+    <div class="storyrow__copy">
+      <h3>Everything you own, everything you owe.</h3>
+      <p>Property, stocks, cash, crypto, vehicles, savings — alongside loans, mortgages and credit cards. Add a note with any update so you remember <em>why</em> a number moved.</p>
+      <ul class="storyrow__list">
+        <li>Any currency, converted into one base currency automatically</li>
+        <li>Update a value in a couple of taps</li>
+        <li>Your own asset types and tags with Pro</li>
+      </ul>
+    </div>
+    <div class="storyrow__art">
+      <div class="phonestage storyrow__stage">
+        <div class="phonestage__blob phonestage__blob--green" aria-hidden="true"></div>
+        <div class="phonestage__phone">
+          <div class="phoneframe" style="width:230px">
+            <div class="phoneframe__island" aria-hidden="true"></div>
+            <img class="phoneframe__screen" src="/screenshots/app-add.png?v=3" width="644" height="1400" loading="lazy"
+                 alt="The Add to net worth sheet, offering Add asset, Add liability, and Update a value.">
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="storyrow storyrow--flip reveal">
+    <div class="storyrow__copy">
+      <h3>Watch the line go where you want it.</h3>
+      <p>A historical timeline over 6 months, a year, five years or everything you've recorded — with milestones marked as you pass them. Every asset keeps its own value history, so you can see exactly when a number changed and by how much.</p>
+      <ul class="storyrow__list">
+        <li>Milestones like “Crossed 1.000.000 €” logged automatically</li>
+        <li>Per-asset charts and a full value history</li>
+        <li>Reports over 3M, 6M, 1Y, 5Y or all time</li>
+      </ul>
+    </div>
+    <div class="storyrow__art">
+      <div class="phonestage storyrow__stage">
+        <div class="phonestage__blob phonestage__blob--violet" aria-hidden="true"></div>
+        <div class="phonestage__phone">
+          <div class="phoneframe" style="width:230px">
+            <div class="phoneframe__island" aria-hidden="true"></div>
+            <img class="phoneframe__screen" src="/screenshots/app-trend.png?v=3" width="644" height="1400" loading="lazy"
+                 alt="The Historical Timeline screen showing a five-year net worth chart and a Milestones list.">
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="storyrow reveal">
+    <div class="storyrow__copy">
+      <h3>The numbers behind the number.</h3>
+      <p>Insights reads your own figures back to you: your largest asset, your highest debt, what's growing fastest, how much of your wealth is sitting in cash, and what share of your assets your liabilities represent.</p>
+      <ul class="storyrow__list">
+        <li>Monthly, quarterly and yearly views</li>
+        <li>Debt ratio and cash allocation at a glance</li>
+        <li>Goals with a completion date projected from your actual pace</li>
+      </ul>
+    </div>
+    <div class="storyrow__art">
+      <div class="phonestage storyrow__stage">
+        <div class="phonestage__blob phonestage__blob--amber" aria-hidden="true"></div>
+        <div class="phonestage__phone">
+          <div class="phoneframe" style="width:230px">
+            <div class="phoneframe__island" aria-hidden="true"></div>
+            <img class="phoneframe__screen" src="/screenshots/app-insights.png?v=3" width="644" height="1400" loading="lazy"
+                 alt="The Insights screen showing total net worth, monthly change, largest asset, highest debt, debt ratio and cash allocation.">
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- Bento -->
+<section class="more" id="features">
+  <h2 class="more__heading reveal">And the rest of it.</h2>
+  <div class="bento">
+    <div class="bento__card reveal">
+      <div class="bento__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg>
+      </div>
+      <h3>Multi-currency</h3>
+      <p>Hold things in different currencies and see one total. Reference rates are cached, so it works offline.</p>
+    </div>
+
+    <div class="bento__card reveal">
+      <div class="bento__icon bento__icon--green" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </div>
+      <h3>Export anything</h3>
+      <p>CSV, PDF, or a full JSON backup. Importing a backup is always free, whether or not you subscribe.</p>
+    </div>
+
+    <div class="bento__card reveal">
+      <div class="bento__icon bento__icon--violet" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+      </div>
+      <h3>Net worth goals</h3>
+      <p>Set a target and get a projected completion date based on the pace you're actually going, not a guess.</p>
+    </div>
+
+    <div class="bento__card reveal">
+      <div class="bento__icon bento__icon--amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+      </div>
+      <h3>Notes on every update</h3>
+      <p>Record why a value moved. Six months later, that context is the difference between data and noise.</p>
+    </div>
+
+    <div class="bento__card reveal">
+      <div class="bento__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      </div>
+      <h3>Face ID lock</h3>
+      <p>Lock the app behind Face ID or your passcode so a borrowed phone doesn't become an open ledger.</p>
+    </div>
+
+    <div class="bento__card reveal">
+      <div class="bento__icon bento__icon--green" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      </div>
+      <h3>Reports</h3>
+      <p>Assets, liabilities and net worth broken down over the period you choose, with the change across it.</p>
+    </div>
+
+    <div class="bento__card reveal">
+      <div class="bento__icon bento__icon--violet" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+      </div>
+      <h3>Your own iCloud</h3>
+      <p>Turn on iCloud Backup and your data syncs through your private iCloud database. We can't read it.</p>
+    </div>
+
+    <div class="bento__card reveal">
+      <div class="bento__icon bento__icon--amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6L12 15.8 6.9 18.4 8 12.8 4 8.9l5.6-.7z"/></svg>
+      </div>
+      <h3>Custom types &amp; tags</h3>
+      <p>The built-in categories don't fit everyone. Make your own asset types and tag things how you think.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Privacy band -->
+<section class="privacy" id="privacy">
+  <div class="privacy__inner">
+    <span class="privacy__mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    <h2>Private by design, not by promise.</h2>
+    <p>There is no account on our servers, because <em>we don't run any</em>. No analytics, no ads, no tracking, no advertising identifier. Your figures are written to storage on your iPhone and stay there — syncing only to your own private iCloud if you switch it on.</p>
+    <p>The one thing the app talks to is a public exchange-rate service, and that request asks for rates only. It carries none of your figures and nothing that identifies you.</p>
+    <p><a class="link-arrow link-arrow--light" href="/privacy">Read the full privacy policy →</a></p>
+  </div>
+</section>
+
+<!-- Pro -->
+<section class="pro" id="pro">
+  <div class="pro__card reveal">
+    <span class="eyebrow">Optional</span>
+    <h2>TrackMyGeld Pro</h2>
+    <p>The app is free and fully usable without it. Pro unlocks the extras:</p>
+    <ul class="pro__list">
+      <li>Insights</li>
+      <li>Face ID / passcode lock</li>
+      <li>Custom asset types</li>
+      <li>Custom tags</li>
+      <li>CSV &amp; PDF export</li>
+      <li>JSON backup export</li>
+    </ul>
+    <p class="pro__fine">Monthly and yearly plans. The exact price for your region is shown in the app before you subscribe. Subscriptions renew automatically until cancelled, and you can cancel any time in your Apple Account settings. Importing a backup stays free, so your data is never locked behind a subscription.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <h2 class="faq__heading reveal">Questions people actually ask.</h2>
+  <div class="faq__grid">
+    <details class="faq__item">
+      <summary>Does it connect to my bank?<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>No. You enter values by hand. There are no bank logins, and the app has no access to your accounts. That's deliberate — it's why there's nothing to breach.</p>
+    </details>
+
+    <details class="faq__item">
+      <summary>Where is my data stored?<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>On your device. If you turn on iCloud Backup, your items also sync to your own private iCloud database, which only you can read. Nothing is stored on a server we run — we don't run one.</p>
+    </details>
+
+    <details class="faq__item">
+      <summary>Do I need an account?<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>No. You can use it as a guest with no sign-in at all. Sign in with Apple and Sign in with Google are optional, and only label which records on the device are yours.</p>
+    </details>
+
+    <details class="faq__item">
+      <summary>I signed out and my net worth disappeared.<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>That's intended. Records belong to the account that created them, so signing out hides them from whoever is holding the phone. Sign back in with the same account and everything returns exactly as it was. Nothing is deleted by signing out.</p>
+    </details>
+
+    <details class="faq__item">
+      <summary>How do I get my data out?<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>Reports → Export CSV or PDF, or Account → General → Export Backup (JSON) for a complete copy. Export is a Pro feature; importing a backup is always free, so you can restore your own data whether or not you subscribe.</p>
+    </details>
+
+    <details class="faq__item">
+      <summary>How do I cancel my subscription?<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>Subscriptions are managed by Apple, not by us. Open Settings on your iPhone, tap your name, then Subscriptions, and choose TrackMyGeld. Cancelling stops future renewals; you keep Pro until the current period ends.</p>
+    </details>
+
+    <details class="faq__item">
+      <summary>What if I lose my data?<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>Because your figures never leave your device, we have no copy and cannot recover them. If you exported a JSON backup, restore it from Account → General → Import Backup. This is why the app encourages regular exports.</p>
+    </details>
+
+    <details class="faq__item">
+      <summary>What do I need to run it?<span class="faq__icon" aria-hidden="true"></span></summary>
+      <p>An iPhone running iOS 26 or later. The app is about 4 MB and works entirely offline once installed.</p>
+    </details>
+  </div>
+</section>
+
+<!-- Download -->
+<section class="download">
+  <div class="download__inner reveal">
+    <span class="download__icon" aria-hidden="true">
+      <svg viewBox="0 0 96 96">
+        <path d="M16 70 L36 52 L52 60 L80 24" stroke="url(#dlGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M80 24 C74 22 68 24 66 30 C72 32 78 30 80 24 Z" fill="#0FB5A6"/>
+        <path d="M80 24 C82 18 80 12 74 10 C72 16 74 22 80 24 Z" fill="#2E8FF0"/>
+        <defs>
+          <linearGradient id="dlGrad" x1="16" y1="70" x2="80" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1466E0"/>
+            <stop offset="100%" stop-color="#0F4FB8"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </span>
+    <h2>Find out where you stand.</h2>
+    <p>TrackMyGeld is free on the App Store. Requires iOS 26 or later.</p>
+    <div class="download__actions">
+      <a class="store-badge store-badge--light" href="https://apps.apple.com/app/id6797168965">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M16.36 12.72c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.15-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.98.9-3.77 2.29-1.61 2.79-.41 6.92 1.15 9.18.76 1.11 1.67 2.35 2.86 2.3 1.15-.04 1.58-.74 2.97-.74 1.39 0 1.78.74 2.99.72 1.24-.02 2.02-1.12 2.77-2.24.88-1.28 1.24-2.53 1.26-2.6-.03-.01-2.4-.92-2.42-3.66zM14.1 5.9c.63-.77 1.06-1.83.94-2.9-.91.04-2.02.61-2.67 1.37-.58.67-1.09 1.76-.96 2.79 1.02.08 2.06-.52 2.69-1.26z"/>
+        </svg>
+        <span>Download on the<br><small>App Store</small></span>
+      </a>
+      <a class="ghost-btn" href="/support">Get support</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <span>© 2026 Vimlesh Pandey</span>
+    <nav class="footer__links">
+      <a href="/support">Support</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:trackmygeld@vimleshpandey.com">Contact</a>
+      <a href="https://apps.apple.com/app/id6797168965">App Store</a>
+    </nav>
+  </div>
+  <p class="footer__fine">TrackMyGeld records the numbers you enter. It is not financial advice, and it doesn't connect to your bank.</p>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    // A fixed offset, not a percentage: on a tall viewport `-10%` pushes the
+    // trigger line hundreds of pixels above the fold, and anything sitting in
+    // that band — the closing Download block — never reveals at all.
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+
+    // Safety net: nothing stays hidden just because it can't be scrolled to.
+    window.addEventListener('load', function () {
+      if (document.documentElement.scrollHeight <= window.innerHeight + 60) {
+        items.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+    });
+  })();
+</script>
+
 </body>
 </html>
